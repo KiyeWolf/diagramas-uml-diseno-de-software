@@ -1,0 +1,193 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Factura {
+  - Id : Integer {final}
+  - tipoConsumidor : String
+  - totalNeto : double {final}
+  - totalBruto : double {final}
+  - fechaHora : dateTime {final}
+  - estado : String
+  + setEstado(nuevo : String) : void
+  + getNeto() : double
+  + getBruto() : double
+}
+
+class Cliente {
+  - Id : integer {final}
+  - nombreApellido : String
+  - fchaRegistro : date {final}
+  - fchaNcmto : date
+  - dni : String
+  - tipoDocumento : String
+  - estado : String
+  - nroTelefono : String
+  - email : String
+  + setNyA(nue : String) : void
+  + setEstado(nuevo : String) : void
+  + setFNcmto(nue : string) : void
+  + setDni(nue : String) : void
+  + setTipoDocumento(nue : string) : void
+  + setNroTel(nue : string) : void
+  + setEmail(nue : String) : void
+}
+
+class C_Cliente <<controller>> {
+  + registrarCliente(nya : String, fNC : date, dni : String, tipoDocumento : String, nroTelefono : String) : Cliente
+  + modificarNombreApellido(nuevo : String, c : Cliente) : void
+  + modFNCmto(nue : date, c : Cliente) : void
+  + modDni(nue : String, c : Cliente) : void
+  + modTipoDocumento(nue : String, c : Cliente) : void
+  + setEstado(nue : String, c : Cliente) : void
+  + modNroTel(nue : String, c : Cliente) : void
+  + modEmail(nue : String, c : Cliente) : void
+}
+
+class C_Reserva <<controller>> {
+  + reservar(idCliente : int, idHabitacion : int, idDescuentos : List<int>) : Reserva
+  + cancelarReserva(r : Reserva) : void
+  + devolverDinero(r : Reserva) : double
+}
+
+class C_Hotel <<controller>> {
+  + buscarHabitacion(idHabitacion : int) : ConcreteHabitacion
+  + verificarDisponibilidad(idHabitacion : int) : boolean
+}
+
+class C_Reporte <<controller>> {
+  + generarReporteReservas(r : Reserva) : Reporte
+}
+
+class Descuento {
+  - Id : Integer {final}
+  - descripcion : String
+  - valor : double
+  + getValor() : double
+}
+
+class Pago {
+  - nroTransaccion : double {final}
+  - fechaHora : dateTime {final}
+  - montoOriginal : double
+  - descuentosAplicados : List<Descuento>
+  + aplicarDescuento(idsDescuentos : List<Int>) : void
+  + generarFactura() : Factura
+}
+
+interface IObservable {
+  # notifyAll()
+  + addObserver(IObserver)
+  + removeObserver(IObserver)
+}
+
+interface IObserver {
+  # notifyAll(e : String) : void
+}
+
+class Reserva {
+  - Id : Integer {final}
+  - fechaHora : dateTime {final}
+  - estado : String
+  - descripcion : String
+  + calcularPrecio(idHabitacion : int) : double
+  + registrarPago(monto : double, descuentos : List<Int>) : Pago
+  + setEstado(nue : String) : void
+}
+
+class ServicioNotificaciones {
+  # notifyAll(email : String) : void
+  + enviarConfirmacionEmail(email : String) : void
+}
+
+class "E-Mail" as EMail {
+  - msj : String
+}
+
+class Reporte {
+  - Id : Integer {final}
+  - descripcion : String
+  - fechaHora : dateTime {final}
+  - montos : List<double>
+}
+
+class Hotel {
+  - Id : integer {final}
+  - desc : String
+  - ubicacion : String
+  - rating : String
+  + getUbicacion() : String
+  + getDisponibilidadHabitacion(idHabitacion : int) : boolean
+  + getHabitacion(idHabitacion : int) : ConcreteHabitacion
+}
+
+interface AbstractFactory {
+  + createHabitacionA() : void
+  + createHabitacionB() : void
+}
+
+class BalconFactory {
+  - estado : boolean
+  + createHabitacionA() : void
+  + createHabitacionB() : void
+}
+
+class PatioFactory {
+  - estado : boolean
+  + createHabitacionA() : void
+  + createHabitacionB() : void
+}
+
+class CerradaFactory {
+  - estado : boolean
+  + createHabitacionA() : void
+  + createHabitacionB() : void
+}
+
+class "ConcreteHabitacionA" as BalconA {
+  - montoDia : double
+}
+class "ConcreteHabitacionB" as BalconB {
+  - montoDia : double
+}
+class "ConcreteHabitacionA" as PatioA {
+  - montoDia : double
+}
+class "ConcreteHabitacionB" as PatioB {
+  - montoDia : double
+}
+class "ConcreteHabitacionA" as CerradaA {
+  - montoDia : double
+}
+class "ConcreteHabitacionB" as CerradaB {
+  - montoDia : double
+}
+
+C_Cliente ..> Cliente
+C_Reserva ..> Reserva
+C_Hotel ..> Hotel
+C_Reporte ..> Reporte
+
+Factura "1" -- "1" Pago
+Descuento "0..*" -- "1" Pago
+Pago "1" -- "1" Cliente
+Cliente "1..*" -- "1" Hotel
+AbstractFactory "1" -- "1" Hotel
+
+IObservable <|-- Reserva
+IObservable --> IObserver
+IObserver <|-- ServicioNotificaciones
+ServicioNotificaciones --> Reserva
+ServicioNotificaciones *-- EMail
+Reserva *-- Reporte
+
+AbstractFactory <|-- BalconFactory
+AbstractFactory <|-- PatioFactory
+AbstractFactory <|-- CerradaFactory
+
+BalconFactory <|-- BalconA
+BalconFactory <|-- BalconB
+PatioFactory <|-- PatioA
+PatioFactory <|-- PatioB
+CerradaFactory <|-- CerradaA
+CerradaFactory <|-- CerradaB
+@enduml
